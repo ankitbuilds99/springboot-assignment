@@ -14,8 +14,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import javax.swing.text.html.Option;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,19 +35,29 @@ public class DeveloperServiceImpl implements DeveloperService {
     ) {
 
         Sort sort;
-        if(order.equalsIgnoreCase("ASC")){
+        if (order == null || order.equalsIgnoreCase("ASC")) {
             sort = Sort.by(sortBy).ascending();
         } else {
             sort = Sort.by(sortBy).descending();
         }
 
+        if (page < 0 || size < 1 || size > 100) {
+            throw new IllegalArgumentException("Page must be non-negative and size must be between 1 and 100");
+        }
         Pageable pageable = PageRequest.of(page, size, sort);
 
         Page<Developer> developerPage = developerRepository.findAll(pageable);
 
-        PageResponseDTO<DeveloperResponseDTO> response =
-                PageResponseDTO.from(developerPage);
-
+        PageResponseDTO<DeveloperResponseDTO> response = new PageResponseDTO<>();
+        response.setContent(developerPage.getContent().stream().map(DeveloperResponseDTO::from).toList());
+        response.setTotalElements(developerPage.getTotalElements());
+        response.setTotalPages(developerPage.getTotalPages());
+        response.setPage(developerPage.getNumber());
+        response.setSize(developerPage.getSize());
+        response.setFirst(developerPage.isFirst());
+        response.setLast(developerPage.isLast());
+        response.setEmpty(developerPage.isEmpty());
+        return response;
     }
 
     @Override
@@ -68,7 +76,8 @@ public class DeveloperServiceImpl implements DeveloperService {
             throw new IllegalArgumentException("Skill cannot be null or empty");
         }
 
-        return developerRepository.getDeveloperBySkill(skill);
+        return developerRepository.getDeveloperBySkill(skill).stream()
+                .map(DeveloperResponseDTO::from).toList();
     }
 
     @Override
@@ -100,6 +109,7 @@ public class DeveloperServiceImpl implements DeveloperService {
         newDeveloper.setBio(createDeveloperRequestDTO.getBio());
         newDeveloper.setLinkedInURL(createDeveloperRequestDTO.getLinkedInUrl());
         newDeveloper.setGitHubURL(createDeveloperRequestDTO.getGithubUrl());
+        newDeveloper.setYearsOfExperience(createDeveloperRequestDTO.getYearsOfExperience());
 
         Developer savedDeveloper = developerRepository.save(newDeveloper);
 

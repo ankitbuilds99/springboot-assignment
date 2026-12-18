@@ -43,6 +43,8 @@ public class GlobalExceptionHandler {
         String path = request.getRequestURI();
 
         Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage()));
 
         ErrorResponseDTO responseDTO = new ErrorResponseDTO(
                 HttpStatus.BAD_REQUEST.value(),

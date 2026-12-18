@@ -3,7 +3,6 @@ package com.devconnect.DevConnect.controller;
 import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
-import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RequestMapping("/api/v1/developers")
 @RestController
@@ -30,8 +28,8 @@ public class DeveloperController {
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String order
     ) {
-        PageResponseDTO<DeveloperResponseDTO> pageResponse = developerService.getAllDevelopers(
-                page, size, sortBy, order);
+        PageResponseDTO<DeveloperResponseDTO> pageResponse = developerService.getAllDevelopers(page, size, sortBy, order);
+        return ResponseEntity.ok(pageResponse);
     }
 
     @GetMapping("/{id}")
@@ -40,12 +38,12 @@ public class DeveloperController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Developer>> getDeveloperBySkill(
+    public ResponseEntity<List<DeveloperResponseDTO>> getDeveloperBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "10") int count) {
 
-        List<Developer> developers = developerService.getDevelopersBySkill(skill);
+        List<DeveloperResponseDTO> developers = developerService.getDevelopersBySkill(skill);
         if(developers == null || developers.isEmpty()) {
             return ResponseEntity.notFound().build();
         }

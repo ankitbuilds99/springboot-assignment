@@ -80,11 +80,7 @@ public class Project {
     }
 
     public void setTechStack(List<Skill> techStack) {
-        if(this.techStack == null){
-            this.techStack = new ArrayList<>();
-        }
-
-        this.techStack.addAll(techStack);
+        this.techStack = techStack == null ? new ArrayList<>() : new ArrayList<>(techStack);
     }
 
     public Developer getOwner() {

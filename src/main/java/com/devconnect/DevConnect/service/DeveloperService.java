@@ -6,7 +6,6 @@ import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface DeveloperService {
 
@@ -23,7 +22,7 @@ public interface DeveloperService {
 
     public DeveloperResponseDTO getDeveloperById(Long developerId);
 
-    public List<Developer> getDevelopersBySkill(String skill);
+    public List<DeveloperResponseDTO> getDevelopersBySkill(String skill);
 
     public DeveloperResponseDTO createDeveloper(
             CreateDeveloperRequestDTO createDeveloperRequestDTO);
